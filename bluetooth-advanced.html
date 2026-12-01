@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    background: black;
+    color: white;
+    font-family: Arial;
+    padding: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin: 8px 0;
+    background: #222;
+    color: white;
+    border: 2px solid lime;
+    font-size: 19px;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: lime;
+    font-size: 17px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Advanced Bluetooth</h2>
+
+<button onclick="checkMethods()">
+    TEST 1 - BT Methods
+</button>
+
+<button onclick="checkDevices()">
+    TEST 2 - Known Devices
+</button>
+
+<button onclick="checkScanning()">
+    TEST 3 - BLE Scanning
+</button>
+
+<button onclick="inspectBluetooth()">
+    TEST 4 - Inspect API
+</button>
+
+<pre id="result">Ready</pre>
+
+<script>
+
+const result = document.getElementById("result");
+
+function checkMethods() {
+
+    const bt = navigator.bluetooth;
+
+    if (!bt) {
+        result.textContent = "No Bluetooth API";
+        return;
+    }
+
+    const methods = [
+        "getAvailability",
+        "requestDevice",
+        "getDevices",
+        "requestLEScan",
+        "addEventListener"
+    ];
+
+    result.textContent = methods.map(
+        name => name + ": " + typeof bt[name]
+    ).join("\n");
+}
+
+async function checkDevices() {
+
+    const bt = navigator.bluetooth;
+
+    if (typeof bt?.getDevices !== "function") {
+        result.textContent = "getDevices unavailable";
+        return;
+    }
+
+    try {
+        result.textContent = "Checking devices...";
+
+        const devices = await bt.getDevices();
+
+        let output = "Devices: " + devices.length;
+
+        devices.forEach((device, i) => {
+
+            output += "\n\nDevice " + (i + 1);
+
+            output += "\nName: " +
+                (device.name || "Unknown");
+
+            output += "\nGATT: " +
+                Boolean(device.gatt);
+
+            output += "\nConnected: " +
+                Boolean(device.gatt?.connected);
+        });
+
+        result.textContent = output;
+
+    } catch (e) {
+        result.textContent =
+            e.name + ": " + e.message;
+    }
+}
+
+function checkScanning() {
+
+    const bt = navigator.bluetooth;
+
+    result.textContent =
+        "requestLEScan: " +
+        typeof bt?.requestLEScan +
+        "\nAdvertisementEvent: " +
+        typeof window.BluetoothAdvertisingEvent +
+        "\nBluetoothDevice: " +
+        typeof window.BluetoothDevice +
+        "\nGATTServer: " +
+        typeof window.BluetoothRemoteGATTServer;
+}
+
+function inspectBluetooth() {
+
+    try {
+
+        const bt = navigator.bluetooth;
+        let obj = bt;
+        let properties = new Set();
+
+        while (obj && obj !== Object.prototype) {
+
+            Object.getOwnPropertyNames(obj)
+                .forEach(p => properties.add(p));
+
+            obj = Object.getPrototypeOf(obj);
+        }
+
+        result.textContent =
+            Array.from(properties).sort().join("\n");
+
+    } catch (e) {
+        result.textContent =
+            e.name + ": " + e.message;
+    }
+}
+
+</script>
+
+</body>
+</html>
