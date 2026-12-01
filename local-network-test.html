@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local Network Test</title><style>body{background:#000;color:white;font:20px Arial;padding:15px}button{display:block;width:100%;padding:15px;margin:8px 0;background:#222;color:white;border:2px solid lime;font-size:19px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:lime;font-size:17px}</style></head><body><h2>Local Network Test</h2><button onclick="test('GET')">TEST 1 - LAN GET</button><button onclick="test('POST')">TEST 2 - LAN POST</button><button onclick="test('GET',true)">TEST 3 - LOOPBACK</button><pre id="result">Ready</pre><script>
+async function test(method, loopback=false){
+ const result=document.getElementById('result');
+ const url='http://'+(loopback?'127.0.0.1':'192.168.1.62')+':8765/health';
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),10000);
+ result.textContent=method+' '+url+'\nTesting...';
+ try{const options={method,signal:controller.signal,cache:'no-store'};if(method==='POST'){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify({command:'diagnostic'});}const response=await fetch(url,options);result.textContent=method+' '+url+'\nHTTP '+response.status+'\n'+await response.text();}catch(e){result.textContent=method+' '+url+'\n'+e.name+': '+e.message;}finally{clearTimeout(timer);}
+}
+</script></body></html>
