@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>HUD Interaction Test</title>
+
+    <style>
+        body {
+            background: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            text-align: center;
+        }
+
+        button, a {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #222;
+            color: #76efaa;
+            border: 2px solid #76efaa;
+            border-radius: 8px;
+            font-size: 16px;
+            text-decoration: none;
+        }
+
+        button:focus, a:focus {
+            background: #76efaa;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>HUD Interaction Test</h2>
+
+    <p id="status">Waiting for input</p>
+
+    <button onclick="
+        document.getElementById('status').innerText =
+        'TEST 1 PASSED'">
+        TEST 1 - BUTTON
+    </button>
+
+    <a href="https://example.com">
+        TEST 2 - HTTPS LINK
+    </a>
+
+    <a href="cameraaccess://launch">
+        TEST 3 - DEEP LINK
+    </a>
+
+    <button onclick="
+        window.location.href='cameraaccess://launch'">
+        TEST 4 - JS LAUNCH
+    </button>
+
+</body>
+</html>
