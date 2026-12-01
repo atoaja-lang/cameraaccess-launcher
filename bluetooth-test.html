@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    background: black;
+    color: white;
+    font-family: Arial;
+    padding: 20px;
+    font-size: 22px;
+}
+
+button {
+    width: 100%;
+    padding: 18px;
+    margin: 10px 0;
+    background: #222;
+    color: white;
+    border: 2px solid lime;
+    font-size: 20px;
+}
+
+pre {
+    white-space: pre-wrap;
+    color: lime;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Bluetooth Test</h2>
+
+<button onclick="checkBluetooth()">
+    TEST 1 - Bluetooth API
+</button>
+
+<button onclick="checkAvailability()">
+    TEST 2 - BLE Availability
+</button>
+
+<button onclick="checkWebSocket()">
+    TEST 3 - WebSocket API
+</button>
+
+<pre id="result">Ready</pre>
+
+<script>
+
+const result = document.getElementById("result");
+
+function checkBluetooth() {
+
+    result.textContent =
+        "Secure context: " + window.isSecureContext +
+        "\nBluetooth API: " +
+        ("bluetooth" in navigator) +
+        "\nRequest device: " +
+        (typeof navigator.bluetooth?.requestDevice === "function");
+}
+
+async function checkAvailability() {
+
+    if (!navigator.bluetooth) {
+        result.textContent =
+            "Bluetooth API NOT SUPPORTED";
+        return;
+    }
+
+    try {
+        const available =
+            await navigator.bluetooth.getAvailability();
+
+        result.textContent =
+            "BLE available: " + available;
+
+    } catch (e) {
+        result.textContent =
+            e.name + ": " + e.message;
+    }
+}
+
+function checkWebSocket() {
+
+    result.textContent =
+        "WebSocket API: " +
+        (typeof WebSocket === "function");
+}
+
+</script>
+
+</body>
+</html>
