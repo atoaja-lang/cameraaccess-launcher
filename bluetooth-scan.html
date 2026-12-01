@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BLE Scan Test</title><style>body{background:#000;color:white;font:18px Arial,sans-serif;padding:15px}button{width:100%;padding:16px;margin:8px 0;background:#222;color:white;border:2px solid lime;font-size:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:lime;font-size:17px}</style></head><body><h2>BLE Scan Test</h2><button id="start">START SCAN</button><button id="stop">STOP SCAN</button><pre id="result">Ready</pre><script>
+const result=document.getElementById('result');
+const bt=navigator.bluetooth;
+let scan=null,timer=null,pending=false,count=0;
+const devices=new Map();
+function show(status){let lines=[status,'Devices found: '+devices.size,'Advertisements: '+count];for(const [id,d] of devices){lines.push('', 'Device '+id,'Name: '+d.name,'RSSI: '+d.rssi,'GATT: '+d.gatt,'Connect: '+d.connect);}result.textContent=lines.join('\n');}
+function onAdvertisement(e){count++;const d=e.device;const id=d?.id ?? e.id ?? e.address ?? d?.name ?? e.name ?? 'unknown';devices.set(id,{name:d?.name ?? e.name ?? 'Unknown',rssi:e.rssi ?? 'N/A',gatt:Boolean(d?.gatt),connect:typeof d?.gatt?.connect});show('Advertisement received');}
+function cleanup(){clearTimeout(timer);bt?.removeEventListener('advertisementreceived',onAdvertisement);}
+function stopScan(){if(pending){result.textContent='Scan request still pending';return;}cleanup();try{if(scan&&typeof scan.stop==='function')scan.stop();show('Scan completed');}catch(e){show('Stop error: '+e.message);}scan=null;}
+async function startScan(){if(pending||scan)return;if(typeof bt?.requestLEScan!=='function'){result.textContent='requestLEScan unavailable';return;}devices.clear();count=0;pending=true;result.textContent='Requesting BLE scan...';try{bt.addEventListener('advertisementreceived',onAdvertisement);scan=await bt.requestLEScan({acceptAllAdvertisements:true,keepRepeatedDevices:false});pending=false;show('Scan request accepted');timer=setTimeout(stopScan,15000);}catch(e){pending=false;cleanup();result.textContent=(e.name||'Error')+': '+e.message;}}
+document.getElementById('start').onclick=startScan;document.getElementById('stop').onclick=stopScan;
+</script></body></html>
